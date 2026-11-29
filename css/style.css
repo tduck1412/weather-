@@ -1,0 +1,1638 @@
+/* ==========================================================================
+   css/style.css — Bố cục Responsive 2 cột (4:8) & Mobile (1 cột)
+   Phong cách Layered Paper-cut / Editorial kế thừa mẫu Uiverse.io by KSAplay
+   ========================================================================== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --card-bg: #ffffff;
+  --text-main: #1e293b;
+  --text-muted: #64748b;
+  --border-subtle: #e2e8f0;
+  --separator-color: #e9e9e9;
+  --card-radius: 20px;
+  --card-shadow: 10px 10px 0px rgba(0, 0, 0, 0.08);
+  --chip-shadow: 4px 4px 0px rgba(0, 0, 0, 0.06);
+}
+
+html {
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  min-height: 100vh;
+  background-color: var(--page-bg);
+  color: var(--text-main);
+  font-family: 'Be Vietnam Pro', sans-serif;
+  line-height: 1.5;
+  transition: background-color 0.55s ease;
+}
+
+button,
+input {
+  font-family: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  border: none;
+  background: none;
+}
+
+button:disabled,
+input:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* Đường phân cách ngang chuẩn mẫu KSAplay */
+.separator {
+  width: 100%;
+  height: 2px;
+  background-color: var(--separator-color);
+  flex-shrink: 0;
+}
+
+/* Container chính */
+.app-container {
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 20px 24px 64px;
+}
+
+/* --------------------------------------------------------------------------
+   1. Top Bar (Tìm kiếm + Định vị + °C/°F + Demo Theme + API Key)
+   -------------------------------------------------------------------------- */
+.top-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+  margin-bottom: 16px;
+  background: var(--card-bg);
+  border: 1px solid rgba(15, 23, 42, 0.06);
+  border-radius: var(--card-radius);
+  padding: 12px 16px;
+  box-shadow: var(--card-shadow);
+}
+
+.top-bar-search-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1 1 320px;
+  min-width: 240px;
+}
+
+/* Ô tìm kiếm & Dropdown gợi ý */
+.search-wrapper {
+  position: relative;
+  flex: 1;
+}
+
+.search-input-box {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 42px;
+  padding: 0 12px 0 14px;
+  background: #f8fafc;
+  border: 1.5px solid var(--border-subtle);
+  border-radius: 12px;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.search-input-box:focus-within {
+  background: #ffffff;
+  border-color: var(--accent-primary);
+}
+
+.search-icon {
+  width: 18px;
+  height: 18px;
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+#search-input {
+  width: 100%;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 0.92rem;
+  font-weight: 500;
+  color: var(--text-main);
+}
+
+#search-input::placeholder {
+  color: #94a3b8;
+  font-weight: 400;
+}
+
+.icon-clear-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  color: var(--text-muted);
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.icon-clear-btn:hover {
+  background: #e2e8f0;
+  color: var(--text-main);
+}
+
+/* Dropdown gợi ý kết quả tìm kiếm */
+.search-dropdown {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  right: 0;
+  z-index: 40;
+  background: #ffffff;
+  border: 1.5px solid var(--border-subtle);
+  border-radius: 16px;
+  box-shadow: 8px 8px 0px rgba(0, 0, 0, 0.08);
+  overflow: hidden;
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+.dropdown-list {
+  list-style: none;
+}
+
+.dropdown-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 14px;
+  text-align: left;
+  transition: background-color 0.15s ease;
+}
+
+.dropdown-item + .dropdown-item {
+  border-top: 1px solid #f1f5f9;
+}
+
+.dropdown-item:hover,
+.dropdown-item:focus-visible {
+  background: var(--accent-soft);
+  outline: none;
+}
+
+.dropdown-item-main {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.dropdown-item-icon {
+  width: 16px;
+  height: 16px;
+  color: var(--accent-primary);
+  flex-shrink: 0;
+}
+
+.dropdown-place-name {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text-main);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dropdown-place-sub {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dropdown-country-tag {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--accent-primary);
+  background: var(--accent-soft);
+  padding: 3px 8px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+.dropdown-status {
+  padding: 14px 16px;
+  font-size: 0.86rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.dropdown-status-empty {
+  color: #b45309;
+  background: #fffbeb;
+}
+
+/* Nút phẳng Top Bar */
+.top-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 42px;
+  padding: 0 14px;
+  background: #f8fafc;
+  border: 1.5px solid var(--border-subtle);
+  border-radius: 12px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-main);
+  white-space: nowrap;
+  transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.15s ease;
+}
+
+.top-btn:hover {
+  border-color: var(--accent-primary);
+  background: var(--accent-soft);
+}
+
+.top-btn:active {
+  transform: translateY(1px);
+}
+
+.top-btn svg {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+}
+
+.top-bar-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Segmented Toggle °C / °F */
+.unit-toggle {
+  display: inline-flex;
+  align-items: center;
+  background: #f1f5f9;
+  border: 1.5px solid var(--border-subtle);
+  border-radius: 12px;
+  padding: 3px;
+  height: 42px;
+}
+
+.unit-btn {
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 9px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.unit-btn.active {
+  background: var(--accent-primary);
+  color: #ffffff;
+}
+
+/* --------------------------------------------------------------------------
+   2. Banner Thông báo / Lỗi phẳng (Không dùng alert())
+   -------------------------------------------------------------------------- */
+.notification-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 12px 16px;
+  margin-bottom: 16px;
+  border-radius: 14px;
+  border: 1.5px solid #cbd5e1;
+  background: #ffffff;
+  box-shadow: 6px 6px 0px rgba(0, 0, 0, 0.06);
+}
+
+.notification-banner.banner-info {
+  background: #f0f9ff;
+  border-color: #bae6fd;
+  color: #0369a1;
+}
+
+.notification-banner.banner-warning {
+  background: #fffbeb;
+  border-color: #fde68a;
+  color: #b45309;
+}
+
+.notification-banner.banner-error {
+  background: #fef2f2;
+  border-color: #fecaca;
+  color: #b91c1c;
+}
+
+.banner-content {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.88rem;
+  font-weight: 500;
+}
+
+.banner-icon {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
+.banner-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.banner-action-btn {
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  background: #ffffff;
+  border: 1.5px solid currentColor;
+  color: inherit;
+  transition: opacity 0.15s ease;
+}
+
+.banner-action-btn:hover {
+  opacity: 0.82;
+}
+
+.banner-close-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  color: inherit;
+  transition: background-color 0.15s ease;
+}
+
+.banner-close-btn:hover {
+  background: rgba(0, 0, 0, 0.06);
+}
+
+/* --------------------------------------------------------------------------
+   3. Thanh Yêu thích (Favorites Bar)
+   -------------------------------------------------------------------------- */
+.favorites-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.favorites-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-right: 4px;
+}
+
+.favorites-label svg {
+  width: 15px;
+  height: 15px;
+  color: var(--accent-primary);
+}
+
+.favorites-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.fav-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #ffffff;
+  border: 1.5px solid rgba(15, 23, 42, 0.08);
+  border-radius: 999px;
+  padding: 5px 8px 5px 13px;
+  box-shadow: var(--chip-shadow);
+  transition: border-color 0.2s ease, transform 0.15s ease;
+}
+
+.fav-chip:hover {
+  border-color: var(--accent-primary);
+  transform: translateY(-1px);
+}
+
+.fav-chip.active {
+  background: var(--accent-primary);
+  border-color: var(--accent-primary);
+  color: #ffffff;
+}
+
+.fav-chip-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+
+.fav-chip-remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  font-size: 0.85rem;
+  line-height: 1;
+  opacity: 0.72;
+  transition: background-color 0.15s ease, opacity 0.15s ease;
+}
+
+.fav-chip-remove:hover {
+  background: rgba(15, 23, 42, 0.1);
+  opacity: 1;
+}
+
+.fav-chip.active .fav-chip-remove:hover {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.favorites-empty {
+  font-size: 0.84rem;
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+/* --------------------------------------------------------------------------
+   4. Bố cục Lưới Chính Desktop (2 cột 4:8) & Mobile (1 cột)
+   -------------------------------------------------------------------------- */
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 24px;
+  align-items: stretch;
+}
+
+.col-left {
+  grid-column: span 4;
+  display: flex;
+  flex-direction: column;
+}
+
+.col-right {
+  grid-column: span 8;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* Thẻ trắng chuẩn KSAplay */
+.card-surface {
+  background: var(--card-bg);
+  border: 1px solid rgba(15, 23, 42, 0.06);
+  border-radius: var(--card-radius);
+  box-shadow: var(--card-shadow);
+}
+
+/* --------------------------------------------------------------------------
+   5. HERO CARD PHONG CẢNH KSAPLAY (.hero-card)
+   -------------------------------------------------------------------------- */
+.hero-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: var(--card-bg);
+  border: 1px solid rgba(15, 23, 42, 0.06);
+  border-radius: var(--card-radius);
+  box-shadow: var(--card-shadow);
+}
+
+/* Phần trên: Bức tranh phong cảnh nhiều lớp */
+.landscape-section {
+  position: relative;
+  width: 100%;
+  flex: 0 0 415px;
+  height: 415px;
+  border-radius: calc(var(--card-radius) - 1px) calc(var(--card-radius) - 1px) 0 0;
+  overflow: hidden;
+  background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-bottom) 100%);
+}
+
+/* Lớp bầu trời */
+.sky {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 64%;
+  background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-bottom) 100%);
+  z-index: 1;
+  transition: --sky-top 0.55s ease, --sky-bottom 0.55s ease;
+}
+
+/* Mặt trời / Mặt trăng + 2 vòng hào quang phẳng */
+.sun {
+  position: absolute;
+  top: 48%;
+  left: 50%;
+  width: 66px;
+  height: 66px;
+  border-radius: 50%;
+  background: var(--sun-color);
+  transform: translate(-50%, -50%);
+  z-index: 2;
+  transition: background-color 0.45s ease, opacity 0.45s ease, transform 0.5s ease, box-shadow 0.45s ease;
+}
+
+.sun::before,
+.sun::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  transition: background-color 0.45s ease, width 0.45s ease, height 0.45s ease;
+}
+
+.sun::before {
+  width: 92px;
+  height: 92px;
+  background: var(--sun-ring-1);
+}
+
+.sun::after {
+  width: 124px;
+  height: 124px;
+  background: var(--sun-ring-2);
+}
+
+/* Hai dãy đồi xa trên đường chân trời */
+.hill-1 {
+  position: absolute;
+  top: 43%;
+  left: -14%;
+  width: 78%;
+  height: 36%;
+  background: var(--hill-1);
+  border-radius: 65% 55% 0 0 / 100% 90% 0 0;
+  z-index: 3;
+  transition: background-color 0.55s ease;
+}
+
+.hill-2 {
+  position: absolute;
+  top: 46%;
+  right: -12%;
+  width: 70%;
+  height: 34%;
+  background: var(--hill-2);
+  border-radius: 60% 70% 0 0 / 95% 85% 0 0;
+  z-index: 4;
+  transition: background-color 0.55s ease;
+}
+
+/* Biển & mặt nước phản chiếu */
+.ocean {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 38%;
+  background: linear-gradient(180deg, var(--ocean-top) 0%, var(--ocean-bottom) 100%);
+  z-index: 5;
+  overflow: hidden;
+  transition: --ocean-top 0.55s ease, --ocean-bottom 0.55s ease;
+}
+
+/* Bóng đồi in xuống mặt nước */
+.shadow-hill-1 {
+  position: absolute;
+  top: 0;
+  left: -10%;
+  width: 58%;
+  height: 38%;
+  background: var(--shadow-hill-1);
+  border-radius: 0 0 65% 45% / 0 0 100% 80%;
+  opacity: 0.72;
+  transition: background-color 0.55s ease;
+}
+
+.shadow-hill-2 {
+  position: absolute;
+  top: 0;
+  right: -8%;
+  width: 52%;
+  height: 32%;
+  background: var(--shadow-hill-2);
+  border-radius: 0 0 45% 65% / 0 0 80% 100%;
+  opacity: 0.75;
+  transition: background-color 0.55s ease;
+}
+
+/* 5 vệt phản chiếu ánh nắng/ánh trăng trên mặt biển bằng clip-path */
+.ocean .reflection {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--reflection-color);
+  transition: background-color 0.45s ease;
+}
+
+.ocean .reflection:nth-child(1) {
+  top: 8%;
+  width: 82px;
+  height: 5px;
+  clip-path: polygon(0% 0%, 100% 0%, 92% 100%, 8% 100%);
+}
+
+.ocean .reflection:nth-child(2) {
+  top: 22%;
+  width: 64px;
+  height: 5px;
+  clip-path: polygon(4% 0%, 96% 0%, 88% 100%, 12% 100%);
+}
+
+.ocean .reflection:nth-child(3) {
+  top: 38%;
+  width: 50px;
+  height: 4px;
+  clip-path: polygon(8% 0%, 92% 0%, 82% 100%, 18% 100%);
+}
+
+.ocean .reflection:nth-child(4) {
+  top: 55%;
+  width: 36px;
+  height: 4px;
+  clip-path: polygon(10% 0%, 90% 0%, 78% 100%, 22% 100%);
+}
+
+.ocean .reflection:nth-child(5) {
+  top: 73%;
+  width: 22px;
+  height: 3px;
+  clip-path: polygon(12% 0%, 88% 0%, 72% 100%, 28% 100%);
+}
+
+/* Hai triền đồi tiền cảnh trái & phải */
+.hill-3 {
+  position: absolute;
+  bottom: -6%;
+  left: -14%;
+  width: 62%;
+  height: 34%;
+  background: var(--hill-3);
+  border-radius: 0 92% 0 0 / 0 100% 0 0;
+  z-index: 6;
+  transition: background-color 0.55s ease;
+}
+
+.hill-4 {
+  position: absolute;
+  bottom: -8%;
+  right: -12%;
+  width: 58%;
+  height: 29%;
+  background: var(--hill-4);
+  border-radius: 90% 0 0 0 / 100% 0 0 0;
+  z-index: 7;
+  transition: background-color 0.55s ease;
+}
+
+/* 3 cây thông SVG dùng currentColor */
+.tree-1,
+.tree-2,
+.tree-3 {
+  position: absolute;
+  pointer-events: none;
+  transition: color 0.55s ease;
+}
+
+.tree-1 {
+  bottom: 24%;
+  left: 6%;
+  width: 34px;
+  height: 62px;
+  color: var(--tree-1-color);
+  z-index: 6;
+}
+
+.tree-2 {
+  bottom: 19%;
+  left: 17%;
+  width: 24px;
+  height: 44px;
+  color: var(--tree-1-color);
+  z-index: 6;
+}
+
+.tree-3 {
+  bottom: 18%;
+  right: 9%;
+  width: 32px;
+  height: 58px;
+  color: var(--tree-3-color);
+  z-index: 7;
+}
+
+/* Lớp hiệu ứng thời tiết CSS thuần */
+.weather-effects {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.effect-layer {
+  position: absolute;
+  inset: 0;
+}
+
+/* Lớp ánh sáng nhẹ + dải bảo vệ tương phản chữ trắng ở phần trên (không dùng blur) */
+.filter {
+  position: absolute;
+  inset: 0;
+  z-index: 9;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(15, 23, 42, 0.24) 0%,
+    rgba(15, 23, 42, 0.08) 38%,
+    rgba(255, 255, 255, 0.02) 100%
+  );
+}
+
+/* Thông tin thời tiết phủ lên bức tranh phong cảnh */
+.weather-info {
+  position: relative;
+  z-index: 10;
+  height: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 22px 22px 18px;
+  color: #ffffff;
+}
+
+.weather-info-left {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  max-width: 46%;
+}
+
+.hero-weather-icon {
+  width: 44px;
+  height: 44px;
+  color: #ffffff;
+  filter: drop-shadow(0 1px 2px rgba(15, 23, 42, 0.25));
+}
+
+.hero-condition {
+  font-size: 0.96rem;
+  font-weight: 600;
+  line-height: 1.3;
+  text-shadow: 0 1px 3px rgba(15, 23, 42, 0.35);
+}
+
+.hero-minmax-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.24);
+  color: #ffffff;
+}
+
+.weather-info-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  text-align: right;
+  gap: 4px;
+  max-width: 54%;
+}
+
+.location-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.location-pin {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+.hero-location-name {
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  text-shadow: 0 1px 3px rgba(15, 23, 42, 0.35);
+}
+
+.favorite-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: rgba(15, 23, 42, 0.22);
+  color: #ffffff;
+  flex-shrink: 0;
+  transition: background-color 0.2s ease, transform 0.15s ease;
+}
+
+.favorite-toggle-btn:hover {
+  background: rgba(15, 23, 42, 0.42);
+  transform: scale(1.06);
+}
+
+.favorite-toggle-btn svg {
+  width: 16px;
+  height: 16px;
+}
+
+.favorite-toggle-btn.is-favorited svg {
+  fill: #ffffff;
+}
+
+.hero-date {
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.9);
+  text-shadow: 0 1px 2px rgba(15, 23, 42, 0.3);
+}
+
+.hero-temp {
+  margin-top: 4px;
+  font-size: 3.1rem;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  text-shadow: 0 2px 4px rgba(15, 23, 42, 0.3);
+}
+
+/* Phần dưới Hero Card: Dự báo 7 ngày tới */
+.content-section {
+  flex: 1;
+  padding: 16px 22px 18px;
+  display: flex;
+  flex-direction: column;
+  background: #ffffff;
+  border-radius: 0 0 calc(var(--card-radius) - 1px) calc(var(--card-radius) - 1px);
+}
+
+.forecast-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.forecast-title {
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+}
+
+.forecast-subtitle {
+  font-size: 0.76rem;
+  color: #94a3b8;
+  font-weight: 500;
+}
+
+.forecast {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  flex: 1;
+}
+
+.forecast-item {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: 12px;
+  padding: 7px 2px;
+}
+
+.forecast-day-col {
+  display: flex;
+  flex-direction: row;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+
+.forecast-day {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.forecast-date-sub {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+
+.forecast-icon-col {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.forecast-icon {
+  width: 22px;
+  height: 22px;
+  color: var(--accent-primary);
+}
+
+.forecast-temp-col {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.88rem;
+  font-variant-numeric: tabular-nums;
+  min-width: 74px;
+  justify-content: flex-end;
+}
+
+.forecast-temp-max {
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.forecast-temp-min {
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+/* --------------------------------------------------------------------------
+   6. CỘT PHẢI — 3 HÀNG THẺ TRẮNG BÓNG CỨNG
+   -------------------------------------------------------------------------- */
+
+/* Hàng 1: 4 thẻ chỉ số thời tiết */
+.metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.metric-card {
+  background: var(--card-bg);
+  border: 1px solid rgba(15, 23, 42, 0.06);
+  border-radius: var(--card-radius);
+  box-shadow: var(--card-shadow);
+  padding: 18px 18px 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.metric-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.metric-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.metric-icon-box {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--accent-soft);
+  color: var(--accent-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background-color 0.45s ease, color 0.45s ease;
+}
+
+.metric-icon-box svg {
+  width: 18px;
+  height: 18px;
+}
+
+.metric-value {
+  font-size: 1.65rem;
+  font-weight: 800;
+  line-height: 1.15;
+  color: var(--text-main);
+  font-variant-numeric: tabular-nums;
+}
+
+.metric-sub {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+/* Hàng 2: Thẻ Chất lượng không khí (AQI) */
+.aqi-card {
+  background: var(--card-bg);
+  border: 1px solid rgba(15, 23, 42, 0.06);
+  border-radius: var(--card-radius);
+  box-shadow: var(--card-shadow);
+  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.card-header-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.card-title-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.card-title-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  background: var(--accent-soft);
+  color: var(--accent-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background-color 0.45s ease, color 0.45s ease;
+}
+
+.card-title-icon svg {
+  width: 19px;
+  height: 19px;
+}
+
+.card-title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.card-subtitle {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.aqi-badges {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.aqi-status-badge {
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 5px 12px;
+  border-radius: 999px;
+}
+
+.aqi-status-badge.aqi-good {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.aqi-status-badge.aqi-fair {
+  background: #fef9c3;
+  color: #a16207;
+}
+
+.aqi-status-badge.aqi-moderate {
+  background: #ffedd5;
+  color: #c2410c;
+}
+
+.aqi-status-badge.aqi-poor {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.aqi-status-badge.aqi-very-poor {
+  background: #f3e8ff;
+  color: #7e22ce;
+}
+
+/* Thanh tiến trình AQI phân đoạn phẳng */
+.aqi-meter-wrapper {
+  position: relative;
+  padding-top: 6px;
+}
+
+.aqi-segmented-bar {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+  height: 10px;
+}
+
+.aqi-seg {
+  border-radius: 999px;
+  opacity: 0.35;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.aqi-seg.is-active {
+  opacity: 1;
+  transform: scaleY(1.25);
+}
+
+.aqi-seg-1 { background: #22c55e; }
+.aqi-seg-2 { background: #eab308; }
+.aqi-seg-3 { background: #f97316; }
+.aqi-seg-4 { background: #ef4444; }
+.aqi-seg-5 { background: #a855f7; }
+
+.aqi-scale-labels {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+  margin-top: 8px;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.aqi-pollutants-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.pollutant-item {
+  background: #f8fafc;
+  border: 1px solid #f1f5f9;
+  border-radius: 14px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.pollutant-name {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.pollutant-value {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--text-main);
+  font-variant-numeric: tabular-nums;
+}
+
+.pollutant-unit {
+  font-size: 0.76rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  margin-left: 2px;
+}
+
+/* Hàng 3: Thẻ Biểu đồ 24 giờ (Chart.js) */
+.chart-card {
+  background: var(--card-bg);
+  border: 1px solid rgba(15, 23, 42, 0.06);
+  border-radius: var(--card-radius);
+  box-shadow: var(--card-shadow);
+  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  flex: 1;
+}
+
+.chart-legend-custom {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legend-line-swatch {
+  width: 14px;
+  height: 3px;
+  border-radius: 999px;
+  background: var(--accent-primary);
+}
+
+.legend-bar-swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  background: var(--accent-secondary);
+}
+
+.chart-container {
+  position: relative;
+  width: 100%;
+  height: 245px;
+}
+
+/* --------------------------------------------------------------------------
+   7. Modal Cài đặt API Key (Không dùng backdrop-filter)
+   -------------------------------------------------------------------------- */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(15, 23, 42, 0.48);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.modal-dialog {
+  width: 100%;
+  max-width: 480px;
+  background: #ffffff;
+  border-radius: var(--card-radius);
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  box-shadow: 12px 12px 0px rgba(0, 0, 0, 0.14);
+  overflow: hidden;
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 22px;
+}
+
+.modal-title {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.modal-close-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  color: var(--text-muted);
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.modal-close-btn:hover {
+  background: #f1f5f9;
+  color: var(--text-main);
+}
+
+.modal-body {
+  padding: 18px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.modal-desc {
+  font-size: 0.86rem;
+  color: var(--text-muted);
+  line-height: 1.55;
+}
+
+.provider-options {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+.provider-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1.5px solid var(--border-subtle);
+  border-radius: 14px;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.provider-option:has(input:checked) {
+  border-color: var(--accent-primary);
+  background: var(--accent-soft);
+}
+
+.provider-option input {
+  margin-top: 3px;
+  accent-color: var(--accent-primary);
+}
+
+.provider-option-title {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.provider-option-sub {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.input-field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.input-label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.key-input-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 42px;
+  padding: 0 10px 0 14px;
+  border: 1.5px solid var(--border-subtle);
+  border-radius: 12px;
+  background: #f8fafc;
+}
+
+.key-input-wrapper:focus-within {
+  background: #ffffff;
+  border-color: var(--accent-primary);
+}
+
+.key-input-wrapper input {
+  width: 100%;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 0.88rem;
+}
+
+.modal-note {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  background: #f8fafc;
+  border-radius: 10px;
+  padding: 10px 12px;
+  border: 1px solid #f1f5f9;
+}
+
+.modal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 16px 22px;
+}
+
+.modal-footer-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.btn-secondary,
+.btn-danger-ghost,
+.btn-primary {
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 12px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  transition: opacity 0.15s ease, background-color 0.15s ease;
+}
+
+.btn-secondary {
+  background: #f1f5f9;
+  color: var(--text-main);
+}
+
+.btn-secondary:hover {
+  background: #e2e8f0;
+}
+
+.btn-danger-ghost {
+  color: #b91c1c;
+  background: #fef2f2;
+}
+
+.btn-danger-ghost:hover {
+  background: #fee2e2;
+}
+
+.btn-primary {
+  background: var(--accent-primary);
+  color: #ffffff;
+}
+
+.btn-primary:hover {
+  opacity: 0.9;
+}
+
+/* --------------------------------------------------------------------------
+   8. Loading Skeleton States (.is-loading)
+   -------------------------------------------------------------------------- */
+@keyframes skeletonShimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+body.is-loading .skeleton-target {
+  position: relative;
+  color: transparent !important;
+  border-radius: 8px;
+  background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
+  background-size: 200% 100%;
+  animation: skeletonShimmer 1.35s ease-in-out infinite;
+  user-select: none;
+}
+
+body.is-loading .skeleton-target * {
+  visibility: hidden;
+}
+
+body.is-loading .landscape-section .skeleton-target {
+  background: rgba(255, 255, 255, 0.28);
+}
+
+/* --------------------------------------------------------------------------
+   9. Responsive Breakpoints (Tablet & Mobile)
+   -------------------------------------------------------------------------- */
+@media (max-width: 1120px) {
+  .metrics-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 1023px) {
+  .dashboard-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .col-left,
+  .col-right {
+    grid-column: 1 / -1;
+  }
+
+  .landscape-section {
+    flex: none;
+    height: 360px;
+    min-height: 340px;
+  }
+}
+
+@media (max-width: 640px) {
+  .app-container {
+    padding: 14px 14px 36px;
+  }
+
+  .top-bar {
+    padding: 12px;
+  }
+
+  .top-bar-search-group {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+
+  .top-bar-controls {
+    width: auto;
+    justify-content: flex-end;
+  }
+
+  .landscape-section {
+    height: 320px;
+    min-height: 320px;
+  }
+
+  .weather-info {
+    padding: 18px 16px;
+  }
+
+  .hero-temp {
+    font-size: 2.5rem;
+  }
+
+  /* Dự báo 7 ngày trượt ngang mượt trên Mobile */
+  .forecast {
+    flex-direction: row;
+    gap: 10px;
+    overflow-x: auto;
+    padding-bottom: 6px;
+    scroll-snap-type: x mandatory;
+  }
+
+  .forecast .separator {
+    display: none;
+  }
+
+  .forecast-item {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    text-align: center;
+    min-width: 84px;
+    padding: 10px 8px;
+    border-radius: 14px;
+    background: #f8fafc;
+    border: 1px solid #f1f5f9;
+    scroll-snap-align: start;
+    gap: 6px;
+  }
+
+  .forecast-day-col {
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+  }
+
+  .forecast-temp-col {
+    justify-content: center;
+    min-width: 0;
+  }
+
+  .aqi-pollutants-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .chart-container {
+    height: 210px;
+  }
+}

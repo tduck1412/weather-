@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Real-Time Weather &amp; Air Quality Dashboard</title>
+
+  <!-- Google Fonts: Be Vietnam Pro (Hỗ trợ đầy đủ tiếng Việt) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="css/themes.css" />
+  <link rel="stylesheet" href="css/style.css" />
+
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
+  <!-- Entry ES Module -->
+  <script type="module" src="js/main.js"></script>
+</head>
+<body class="theme-sunny">
+  <div class="app-container">
+    <!-- =====================================================================
+         1. TOP BAR: Tìm kiếm + Định vị + °C/°F + Demo Theme (Không có ô API Key)
+         ===================================================================== -->
+    <header class="top-bar" aria-label="Thanh điều khiển chính">
+      <div class="top-bar-search-group">
+        <div class="search-wrapper">
+          <div class="search-input-box">
+            <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input
+              id="search-input"
+              type="text"
+              autocomplete="off"
+              placeholder="Tìm thành phố, quận/huyện, địa danh..."
+              aria-label="Tìm kiếm địa điểm"
+              aria-expanded="false"
+              aria-controls="search-dropdown"
+            />
+            <button id="search-clear-btn" class="icon-clear-btn hidden" type="button" title="Xóa từ khóa" aria-label="Xóa từ khóa tìm kiếm">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+              </svg>
+            </button>
+          </div>
+
+          <!-- Dropdown gợi ý địa điểm -->
+          <div id="search-dropdown" class="search-dropdown hidden" role="listbox" aria-label="Gợi ý địa điểm">
+            <ul id="search-dropdown-list" class="dropdown-list"></ul>
+          </div>
+        </div>
+
+        <button id="locate-btn" class="top-btn" type="button" title="Lấy vị trí hiện tại" aria-label="Định vị vị trí hiện tại">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M12 2v3"></path>
+            <path d="M12 19v3"></path>
+            <path d="M2 12h3"></path>
+            <path d="M19 12h3"></path>
+            <circle cx="12" cy="12" r="7"></circle>
+          </svg>
+          <span>Vị trí của tôi</span>
+        </button>
+      </div>
+
+      <div class="top-bar-controls">
+        <!-- Segmented Toggle °C / °F -->
+        <div class="unit-toggle" role="group" aria-label="Chọn đơn vị nhiệt độ">
+          <button id="unit-c-btn" class="unit-btn active" type="button" data-unit="c" aria-pressed="true">°C</button>
+          <button id="unit-f-btn" class="unit-btn" type="button" data-unit="f" aria-pressed="false">°F</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- =====================================================================
+         2. BANNER THÔNG BÁO / LỖI PHẲNG (Thay thế hoàn toàn alert())
+         ===================================================================== -->
+    <div id="notification-banner" class="notification-banner banner-info hidden" role="status" aria-live="polite">
+      <div class="banner-content">
+        <svg class="banner-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="12" y1="16" x2="12" y2="12"></line>
+          <line x1="12" y1="8" x2="12.01" y2="8"></line>
+        </svg>
+        <span id="banner-message"></span>
+      </div>
+      <div class="banner-actions">
+        <button id="banner-action-btn" class="banner-action-btn hidden" type="button"></button>
+        <button id="banner-close-btn" class="banner-close-btn" type="button" aria-label="Đóng thông báo">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- =====================================================================
+         3. THANH YÊU THÍCH (FAVORITES BAR)
+         ===================================================================== -->
+    <nav class="favorites-bar" aria-label="Địa điểm yêu thích">
+      <span class="favorites-label">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+        </svg>
+        <span id="favorites-label-text">Yêu thích</span>
+      </span>
+
+      <div id="favorites-list" class="favorites-list"></div>
+
+      <span id="favorites-empty" class="favorites-empty">
+        Nhấn biểu tượng trái tim trên thẻ chính để lưu nhanh thành phố yêu thích.
+      </span>
+    </nav>
+
+    <!-- =====================================================================
+         4. MAIN DASHBOARD GRID (Desktop 4:8 | Mobile 1 cột)
+         ===================================================================== -->
+    <main class="dashboard-grid">
+      <!-- CỘT TRÁI (4/12): HERO CARD PHONG CẢNH KSAPLAY + DỰ BÁO 7 NGÀY -->
+      <section class="col-left" aria-label="Thời tiết hiện tại và dự báo 7 ngày">
+        <article class="hero-card">
+          <!-- Nửa trên: Bức tranh phong cảnh nhiều lớp -->
+          <section class="landscape-section">
+            <div class="sky"></div>
+            <div class="sun"></div>
+
+            <div class="hill-1"></div>
+            <div class="hill-2"></div>
+
+            <div class="ocean">
+              <div class="reflection"></div>
+              <div class="reflection"></div>
+              <div class="reflection"></div>
+              <div class="reflection"></div>
+              <div class="reflection"></div>
+              <div class="shadow-hill-1"></div>
+              <div class="shadow-hill-2"></div>
+            </div>
+
+            <div class="hill-3"></div>
+            <div class="hill-4"></div>
+
+            <!-- 3 cây SVG dùng currentColor để tự đổi màu theo Theme -->
+            <svg class="tree-1" viewBox="0 0 64 116" fill="none" aria-hidden="true">
+              <polygon points="32,4 12,42 52,42" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+              <polygon points="32,26 8,68 56,68" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+              <polygon points="32,50 4,94 60,94" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+              <rect x="28" y="92" width="8" height="22" rx="2" fill="currentColor" stroke="currentColor" stroke-width="1.5" />
+            </svg>
+
+            <svg class="tree-2" viewBox="0 0 64 116" fill="none" aria-hidden="true">
+              <polygon points="32,6 14,44 50,44" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+              <polygon points="32,28 10,70 54,70" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+              <polygon points="32,52 6,94 58,94" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+              <rect x="28" y="92" width="8" height="22" rx="2" fill="currentColor" stroke="currentColor" stroke-width="1.5" />
+            </svg>
+
+            <svg class="tree-3" viewBox="0 0 64 116" fill="none" aria-hidden="true">
+              <polygon points="32,4 12,42 52,42" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+              <polygon points="32,26 8,68 56,68" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+              <polygon points="32,50 4,94 60,94" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+              <rect x="28" y="92" width="8" height="22" rx="2" fill="currentColor" stroke="currentColor" stroke-width="1.5" />
+            </svg>
+
+            <!-- Lớp hiệu ứng thời tiết thuần CSS -->
+            <div class="weather-effects" aria-hidden="true">
+              <div class="effect-layer effects-cloudy">
+                <svg class="cloud-svg cloud-1" viewBox="0 0 120 60" fill="currentColor">
+                  <path d="M28 50h64a16 16 0 0 0 2-31.9A22 22 0 0 0 51 12a18 18 0 0 0-17 13A14 14 0 0 0 28 50z" />
+                </svg>
+                <svg class="cloud-svg cloud-2" viewBox="0 0 120 60" fill="currentColor">
+                  <path d="M28 50h64a16 16 0 0 0 2-31.9A22 22 0 0 0 51 12a18 18 0 0 0-17 13A14 14 0 0 0 28 50z" />
+                </svg>
+                <svg class="cloud-svg cloud-3" viewBox="0 0 120 60" fill="currentColor">
+                  <path d="M28 50h64a16 16 0 0 0 2-31.9A22 22 0 0 0 51 12a18 18 0 0 0-17 13A14 14 0 0 0 28 50z" />
+                </svg>
+              </div>
+
+              <div class="effect-layer effects-rainy">
+                <span class="raindrop"></span><span class="raindrop"></span><span class="raindrop"></span>
+                <span class="raindrop"></span><span class="raindrop"></span><span class="raindrop"></span>
+                <span class="raindrop"></span><span class="raindrop"></span><span class="raindrop"></span>
+                <span class="raindrop"></span><span class="raindrop"></span><span class="raindrop"></span>
+                <span class="raindrop"></span><span class="raindrop"></span><span class="raindrop"></span>
+                <span class="raindrop"></span><span class="raindrop"></span><span class="raindrop"></span>
+                <span class="raindrop"></span><span class="raindrop"></span>
+              </div>
+
+              <div class="effect-layer effects-night">
+                <span class="star"></span><span class="star"></span><span class="star"></span>
+                <span class="star"></span><span class="star"></span><span class="star"></span>
+                <span class="star"></span><span class="star"></span><span class="star"></span>
+                <span class="star"></span><span class="star"></span><span class="star"></span>
+                <span class="star"></span><span class="star"></span><span class="star"></span>
+                <span class="star"></span><span class="star"></span><span class="star"></span>
+              </div>
+
+              <div class="effect-layer effects-snowy">
+                <span class="snowflake"></span><span class="snowflake"></span><span class="snowflake"></span>
+                <span class="snowflake"></span><span class="snowflake"></span><span class="snowflake"></span>
+                <span class="snowflake"></span><span class="snowflake"></span><span class="snowflake"></span>
+                <span class="snowflake"></span><span class="snowflake"></span><span class="snowflake"></span>
+                <span class="snowflake"></span><span class="snowflake"></span><span class="snowflake"></span>
+                <span class="snowflake"></span><span class="snowflake"></span><span class="snowflake"></span>
+              </div>
+            </div>
+
+            <div class="filter"></div>
+
+            <!-- Thông tin thời tiết phủ lên phong cảnh -->
+            <div class="weather-info">
+              <div class="weather-info-left">
+                <div id="hero-weather-icon-wrap" class="skeleton-target">
+                  <svg class="hero-weather-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="4"></circle>
+                    <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+                  </svg>
+                </div>
+                <p id="hero-condition" class="hero-condition skeleton-target">--</p>
+                <span id="hero-minmax" class="hero-minmax-badge skeleton-target">--</span>
+              </div>
+
+              <div class="weather-info-right">
+                <div class="location-row">
+                  <svg class="location-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                    <circle cx="12" cy="10" r="3"></circle>
+                  </svg>
+                  <h1 id="hero-location-name" class="hero-location-name skeleton-target">Hà Nội, VN</h1>
+                  <button
+                    id="favorite-toggle-btn"
+                    class="favorite-toggle-btn"
+                    type="button"
+                    title="Lưu / Bỏ lưu yêu thích"
+                    aria-label="Lưu địa điểm vào danh sách yêu thích"
+                    aria-pressed="false"
+                  >
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                    </svg>
+                  </button>
+                </div>
+                <p id="hero-date" class="hero-date skeleton-target">--</p>
+                <p id="hero-temp" class="hero-temp skeleton-target">--°C</p>
+              </div>
+            </div>
+          </section>
+
+          <!-- Nửa dưới: Dự báo 7 ngày tới -->
+          <section class="content-section" aria-label="Dự báo 7 ngày tới">
+            <div class="forecast-header">
+              <h2 id="forecast-title" class="forecast-title">Dự báo 7 ngày tới</h2>
+              <span id="forecast-subtitle" class="forecast-subtitle">Thấp / Cao</span>
+            </div>
+
+            <div id="forecast-list" class="forecast"></div>
+          </section>
+        </article>
+      </section>
+
+      <!-- CỘT PHẢI (8/12): 3 HÀNG THẺ TRẮNG BÓNG CỨNG -->
+      <section class="col-right" aria-label="Chỉ số chi tiết, chất lượng không khí và biểu đồ 24 giờ">
+        <!-- Hàng 1: 4 Thẻ chỉ số thời tiết -->
+        <div class="metrics-grid">
+          <article class="metric-card">
+            <div class="metric-header">
+              <span id="label-feels-like" class="metric-label">Cảm nhận như</span>
+              <span class="metric-icon-box" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"></path>
+                </svg>
+              </span>
+            </div>
+            <p id="metric-feels-like" class="metric-value skeleton-target">--</p>
+            <p id="sub-feels-like" class="metric-sub">--</p>
+          </article>
+
+          <article class="metric-card">
+            <div class="metric-header">
+              <span id="label-humidity" class="metric-label">Độ ẩm</span>
+              <span class="metric-icon-box" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path>
+                </svg>
+              </span>
+            </div>
+            <p id="metric-humidity" class="metric-value skeleton-target">--</p>
+            <p id="sub-humidity" class="metric-sub">--</p>
+          </article>
+
+          <article class="metric-card">
+            <div class="metric-header">
+              <span id="label-wind" class="metric-label">Tốc độ gió</span>
+              <span class="metric-icon-box" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M9.59 4.59A2 2 0 1 1 11 8H2"></path>
+                  <path d="M12.59 19.41A2 2 0 1 0 14 16H2"></path>
+                  <path d="M17.73 7.73A2.5 2.5 0 1 1 19.5 12H2"></path>
+                </svg>
+              </span>
+            </div>
+            <p id="metric-wind" class="metric-value skeleton-target">--</p>
+            <p id="sub-wind" class="metric-sub">--</p>
+          </article>
+
+          <article class="metric-card">
+            <div class="metric-header">
+              <span id="label-pressure" class="metric-label">Áp suất</span>
+              <span class="metric-icon-box" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="9"></circle>
+                  <path d="M12 12l4-4"></path>
+                  <path d="M12 7v1"></path>
+                </svg>
+              </span>
+            </div>
+            <p id="metric-pressure" class="metric-value skeleton-target">--</p>
+            <p id="sub-pressure" class="metric-sub">Áp suất khí quyển bề mặt</p>
+          </article>
+        </div>
+
+        <!-- Hàng 2: Thẻ Chất lượng không khí (AQI) -->
+        <article class="aqi-card" aria-label="Chất lượng không khí">
+          <div class="card-header-row">
+            <div class="card-title-group">
+              <span class="card-title-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M17.7 7.7a7.5 7.5 0 1 0-10.6 10.6"></path>
+                  <path d="M11 3v4"></path>
+                  <path d="M3 11h4"></path>
+                  <path d="M19 15l2 2-2 2"></path>
+                  <path d="M14 17h7"></path>
+                </svg>
+              </span>
+              <div>
+                <h2 id="aqi-title" class="card-title">Chất lượng không khí (AQI)</h2>
+                <p id="aqi-advice" class="card-subtitle skeleton-target">--</p>
+              </div>
+            </div>
+
+            <div class="aqi-badges">
+              <span id="aqi-status-badge" class="aqi-status-badge aqi-good skeleton-target">--</span>
+            </div>
+          </div>
+
+          <div class="aqi-meter-wrapper">
+            <div id="aqi-segmented-bar" class="aqi-segmented-bar" role="img" aria-label="Thang đo AQI 5 mức từ Tốt đến Rất kém">
+              <span class="aqi-seg aqi-seg-1" data-level="1"></span>
+              <span class="aqi-seg aqi-seg-2" data-level="2"></span>
+              <span class="aqi-seg aqi-seg-3" data-level="3"></span>
+              <span class="aqi-seg aqi-seg-4" data-level="4"></span>
+              <span class="aqi-seg aqi-seg-5" data-level="5"></span>
+            </div>
+            <div id="aqi-scale-labels" class="aqi-scale-labels">
+              <span>Tốt</span>
+              <span>Khá</span>
+              <span>Trung bình</span>
+              <span>Kém</span>
+              <span>Rất kém</span>
+            </div>
+          </div>
+
+          <div class="separator"></div>
+
+          <div class="aqi-pollutants-grid">
+            <div class="pollutant-item">
+              <span id="aqi-index-label" class="pollutant-name">Chỉ số AQI</span>
+              <span id="aqi-index-value" class="pollutant-value skeleton-target">--</span>
+            </div>
+            <div class="pollutant-item">
+              <span id="aqi-pm25-label" class="pollutant-name">Bụi mịn PM2.5</span>
+              <span id="aqi-pm25-value" class="pollutant-value skeleton-target">--</span>
+            </div>
+            <div class="pollutant-item">
+              <span id="aqi-pm10-label" class="pollutant-name">Bụi PM10</span>
+              <span id="aqi-pm10-value" class="pollutant-value skeleton-target">--</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Hàng 3: Thẻ Biểu đồ 24 giờ (Chart.js) -->
+        <article class="chart-card" aria-label="Biểu đồ thời tiết 24 giờ tới">
+          <div class="card-header-row">
+            <div class="card-title-group">
+              <span class="card-title-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3 3v18h18"></path>
+                  <path d="M18 9l-5 5-4-4-3 3"></path>
+                </svg>
+              </span>
+              <div>
+                <h2 id="chart-title" class="card-title">Diễn biến 24 giờ tới</h2>
+                <p id="chart-subtitle" class="card-subtitle">Kết hợp đường nhiệt độ và cột độ ẩm theo giờ địa phương</p>
+              </div>
+            </div>
+
+            <div class="chart-legend-custom">
+              <span class="legend-item">
+                <span class="legend-line-swatch"></span>
+                <span id="chart-temp-legend">Nhiệt độ (°C)</span>
+              </span>
+              <span class="legend-item">
+                <span class="legend-bar-swatch"></span>
+                <span id="chart-humidity-legend">Độ ẩm (%)</span>
+              </span>
+            </div>
+          </div>
+
+          <div class="separator"></div>
+
+          <div class="chart-container skeleton-target">
+            <canvas id="hourly-chart" aria-label="Biểu đồ nhiệt độ và độ ẩm 24 giờ tới"></canvas>
+          </div>
+        </article>
+      </section>
+    </main>
+  </div>
+</body>
+</html>
